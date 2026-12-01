@@ -141,7 +141,7 @@ export const GeneralData = () => {
             <div
                 ref={contentRef}
                 style={{ height: isCollapsed ? "0px" : contentHeight.current }}
-                className="transition-all duration-300 ease-in-out overflow-hidden"
+                className="transition-all duration-300 ease-in-out overflow-clip flow-root"
             >
                 <div className="mt-10">
                     <form onSubmit={handleSubmit}>

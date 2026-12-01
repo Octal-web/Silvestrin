@@ -1,5 +1,5 @@
 import { Head, Link, usePage } from "@inertiajs/react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import Lenis from "@studio-freight/lenis";
 
@@ -140,10 +140,64 @@ const DefaultLayout = ({ children }) => {
         },
     ];
 
+    const localBusinessSchema = useMemo(
+        () => ({
+            "@context": "https://schema.org",
+            "@type": "GroceryStore",
+
+            name: "Silvestrin",
+            description: pagina.descricao,
+            url: window.location.origin,
+            image: pagina.imagem?.endereco,
+            logo: `${window.location.origin}/site/img/logo.png`,
+
+            telephone: dadosGerais.telefone,
+            email: dadosGerais.emails
+                ?.split("\n")
+                .map((line) => line.split(":").slice(1).join(":").trim())
+                .filter(Boolean),
+
+            address: {
+                "@type": "PostalAddress",
+                streetAddress: dadosGerais.endereco?.replace(/\n/g, ", "),
+                addressLocality: dadosGerais.cidade?.replace(/\n/g, ", "),
+                addressRegion: "RS",
+                postalCode: dadosGerais.cep,
+                addressCountry: "BR",
+            },
+
+            sameAs: [
+                dadosGerais.instagram,
+                dadosGerais.linkedin,
+                dadosGerais.facebook,
+            ].filter(Boolean),
+
+            openingHoursSpecification: [
+                {
+                    "@type": "OpeningHoursSpecification",
+                    dayOfWeek: [
+                        "Monday",
+                        "Tuesday",
+                        "Wednesday",
+                        "Thursday",
+                        "Friday",
+                    ],
+                    opens: "08:00",
+                    closes: "17:30",
+                },
+            ],
+        }),
+        [pagina.descricao, pagina.imagem?.endereco, dadosGerais],
+    );
+
     const emails = dadosGerais.emails.split("\n").map((line) => {
         const [label, value] = line.split(":").map((s) => s.trim());
         return { label, value };
     });
+
+    const canonicalUrl =
+        window.location.origin.replace("://www.", "://") +
+        window.location.pathname;
 
     return (
         <>
@@ -153,8 +207,17 @@ const DefaultLayout = ({ children }) => {
 
                 <meta name="twitter:card" content="summary" />
 
-                <meta property="og:url" content={window.location.pathname} />
+                <link
+                    head-key="canonical"
+                    rel="canonical"
+                    href={canonicalUrl}
+                />
                 <meta property="og:type" content="website" />
+                <meta
+                    head-key="og-url"
+                    property="og:url"
+                    content={canonicalUrl}
+                />
                 <meta
                     property="og:title"
                     content={pagina.tituloCompartilhamento}
@@ -177,6 +240,10 @@ const DefaultLayout = ({ children }) => {
                 <meta name="robots" content="index, follow" />
 
                 <link rel="icon" href={`/favicon.ico`} type="image/x-icon" />
+
+                <script type="application/ld+json">
+                    {JSON.stringify(localBusinessSchema)}
+                </script>
             </Head>
             <header
                 className={`header fixed top-0 left-0 right-0 bg-primary shadow-sm lg:shadow-none transition-all duration-300 ease-in-out z-20 ${isVisible ? "translate-y-0" : "-translate-y-[150%]"} ${!isAtTop && isVisible ? "shadow-md" : ""} after:absolute after:top-full after:left-0 after:right-0 after:h-1.5 after:bg-secondary`}
@@ -417,7 +484,8 @@ const DefaultLayout = ({ children }) => {
                             </div>
 
                             <span className="text-white text-xs sm:text-sm text-center opacity-70 mb-5 md:mb-0">
-                                © {new Date().getFullYear()} Silvestrin | {lang("direitos")}
+                                © {new Date().getFullYear()} Silvestrin |{" "}
+                                {lang("direitos")}
                             </span>
 
                             <div className="flex justify-center lg:justify-end items-center gap-4">
